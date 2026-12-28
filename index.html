@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d13">
+<title>Chord Lab Pro — Audio to Chords</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#0b0d13;--panel:#141824;--panel2:#1b2130;--panel3:#222a3b;
+  --line:#30394d;--text:#f4f5fb;--muted:#9ba6bd;--purple:#a795ff;--mint:#5ce1bd;
+  --blue:#7ab8ff;--danger:#ff8195;--shadow:0 16px 42px #0005
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#292447 0,#111521 38%,var(--bg) 72%);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:max(26px,env(safe-area-inset-bottom))}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:#0c0f17eF;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12;padding:13px 16px}
+.top{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.logo{height:38px;width:38px;border-radius:13px;background:linear-gradient(135deg,#a795ff,#5ce1bd);display:grid;place-items:center;color:#10131c;font-size:21px;font-weight:900}
+.brand b{display:block;font-size:15px;letter-spacing:.9px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.7px}
+.tag{border:1px solid #4f5573;background:#25243a;color:#d7d0ff;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:.8px}
+main{max-width:1000px;margin:auto;padding:17px 14px;display:grid;gap:14px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:4px 2px 2px}.hero h1{font-size:clamp(23px,5vw,34px);line-height:1.08;margin:0;letter-spacing:-1px}.hero p{color:var(--muted);margin:7px 0 0;font-size:13px}.hero-mark{font-size:35px;color:#8e80df}
+.card{background:linear-gradient(145deg,#171c2aee,#121722f5);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow);min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card h2{font-size:12px;letter-spacing:1.2px;margin:0;color:#d9def1}
+.kicker{font-size:10px;color:var(--muted);letter-spacing:1px}
+.upload{border:1.5px dashed #62658d;background:linear-gradient(135deg,#24223b88,#1a263088);border-radius:16px;padding:22px 14px;text-align:center;display:grid;justify-items:center;gap:8px;transition:.2s}
+.upload.drag{border-color:var(--mint);background:#17392f55}
+.upload-icon{width:48px;height:48px;border-radius:15px;background:#383459;display:grid;place-items:center;font-size:23px}
+.upload strong{font-size:15px}.upload p{font-size:12px;color:var(--muted);margin:0}
+.btn{border:1px solid transparent;border-radius:12px;padding:11px 13px;background:var(--purple);color:#171323;font-size:13px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.secondary{background:#252d40;color:var(--text);border-color:#3a455f}
+.btn.mint{background:var(--mint);color:#09221c}.btn.ghost{background:transparent;color:#d9dded;border-color:var(--line)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.fileline{display:flex;align-items:center;gap:9px;min-width:0}.fileicon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#28334a;display:grid;place-items:center}
+.filemeta{min-width:0;flex:1}.filemeta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.filemeta small{color:var(--muted);font-size:11px}
+.audio{width:100%;height:42px;margin-top:12px;accent-color:var(--purple)}
+.wave{width:100%;height:82px;display:block;margin-top:10px;border-radius:10px;background:#0f1420}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.field{display:grid;gap:5px;color:var(--muted);font-size:11px}
+select,input[type=number]{width:100%;min-width:0;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.progress{height:7px;background:#282f43;border-radius:30px;overflow:hidden;margin-top:12px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--mint));transition:width .15s}
+.status{font-size:11px;color:var(--muted);margin-top:7px;min-height:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#1d2434;border:1px solid #313a50;border-radius:13px;padding:10px;min-width:0}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:20px;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline{display:grid;gap:8px}
+.segment{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:9px;padding:9px;background:#1b2231;border:1px solid #30394d;border-radius:13px;text-align:left;color:var(--text);width:100%}
+.segment.active{border-color:var(--mint);box-shadow:0 0 0 1px #5ce1bd55}
+.segtime{font-variant-numeric:tabular-nums;color:var(--muted);font-size:10px}
+.segchord{font-size:19px;font-weight:850;letter-spacing:.3px}.segsub{display:block;color:var(--muted);font-size:10px;font-weight:500}
+.segedit{font-size:10px;color:#c9c2ff;background:#302e49;padding:6px 8px;border-radius:8px}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #39445b;border-radius:13px}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:9px}.editor .wide{grid-column:1/-1}
+.piano-shell{overflow-x:auto;padding-bottom:5px}
+.piano{height:145px;min-width:560px;display:flex;position:relative;background:#080a10;padding:0 4px 4px;border-radius:10px}
+.whitekey{height:100%;flex:1;margin:0 1px;background:linear-gradient(#fff,#dfe3ed);border:1px solid #bbc2d0;border-radius:0 0 6px 6px;color:#202638;display:flex;align-items:end;justify-content:center;padding-bottom:7px;font-size:9px}
+.whitekey.on{background:linear-gradient(#8af0d2,#4ecba8);border-color:#3b9b82}
+.blackkey{position:absolute;top:0;width:5.8%;height:91px;z-index:2;background:linear-gradient(#363c50,#111622);border:1px solid #080b12;border-radius:0 0 5px 5px;color:#fff;font-size:8px;display:flex;align-items:end;justify-content:center;padding-bottom:5px}
+.blackkey.on{background:linear-gradient(#c6baff,#7863e7)}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.note{font-size:11px;background:#2a3044;color:#dfe1f5;padding:5px 9px;border-radius:30px}
+.exportrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notice{color:var(--muted);font-size:11px;line-height:1.55;margin:11px 0 0}
+hr{border:0;border-top:1px solid #ffffff12;margin:13px 0}
+footer{text-align:center;color:#758099;font-size:10px;padding:8px 16px 22px}
+.hidden{display:none!important}
+@media(min-width:680px){main{padding:22px 18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.controls{grid-template-columns:repeat(4,1fr)}.editor{grid-template-columns:repeat(4,1fr)}.editor .wide{grid-column:auto}.upload{padding:26px}.segment{grid-template-columns:72px 1fr auto}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">♫</div><div><b>CHORD LAB <span style="color:var(--purple)">PRO</span></b><small>AUDIO → CHORDS → MIDI</small></div></div><span class="tag">MOBILE STUDIO</span></div></header>
+<main>
+  <section class="hero">
+    <div><h1>Turn your music<br><span style="color:var(--purple)">into chords.</span></h1><p>Tải nhạc lên, phân tích hợp âm và xuất MIDI ngay trên trình duyệt.</p></div>
+    <div class="hero-mark">⌁♫</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>01 / IMPORT AUDIO</h2><span class="kicker">LOCAL PROCESSING</span></div>
+    <label class="upload" id="dropzone" for="audiofile">
+      <span class="upload-icon">⇧</span><strong>Chạm để chọn file nhạc</strong>
+      <p>MP3 · WAV · M4A · OGG · FLAC* · tùy trình duyệt</p>
+      <span class="btn">Chọn audio</span>
+      <input id="audiofile" type="file" accept="audio/*" class="hidden">
+    </label>
+    <div id="loaded" class="hidden">
+      <hr>
+      <div class="fileline"><div class="fileicon">♫</div><div class="filemeta"><strong id="filename">—</strong><small id="filesize">—</small></div><button class="btn ghost" id="removefile" style="padding:8px 10px">✕</button></div>
+      <audio id="player" class="audio" controls preload="metadata"></audio>
+      <canvas id="waveform" class="wave"></canvas>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <div class="card-head"><h2>02 / ANALYSIS SETTINGS</h2><span class="kicker">DETECTION</span></div>
+      <div class="controls">
+        <label class="field">Độ nhạy phân đoạn<select id="resolution"><option value="1.4">Chi tiết</option><option value="2" selected>Cân bằng</option><option value="3">Ít thay đổi</option></select></label>
+        <label class="field">Phạm vi nốt<select id="register"><option value="all" selected>Toàn dải</option><option value="mid">Trung âm</option><option value="low">Trầm + trung</option></select></label>
+        <label class="field">Ghi đè Key hiển thị<select id="manualkey"><option value="auto">Tự nhận diện</option></select></label>
+        <label class="field">BPM<select id="bpmmode"><option value="auto">Tự ước lượng</option><option value="120">120</option><option value="90">90</option><option value="100">100</option><option value="110">110</option><option value="128">128</option><option value="140">140</option></select></label>
+      </div>
+      <button class="btn mint" id="analyze" style="width:100%;margin-top:12px" disabled>✦ Phân tích hợp âm</button>
+      <div class="progress"><i id="progressbar"></i></div><div class="status" id="status">Chọn file nhạc để bắt đầu.</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>03 / TRACK INSIGHT</h2><span class="kicker">ESTIMATED</span></div>
+      <div class="stats">
+        <div class="stat"><small>KEY</small><b id="keyout">—</b></div>
+        <div class="stat"><small>BPM</small><b id="bpmout">—</b></div>
+        <div class="stat"><small>CHORDS</small><b id="countout">0</b></div>
+      </div>
+      <p class="notice">Kết quả là ước lượng từ phổ tần số của bản mix. Nhạc nhiều lớp, bass mạnh hoặc giai điệu dày có thể làm nhận diện sai; bạn có thể sửa từng đoạn bên dưới.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>04 / CHORD TIMELINE</h2><span class="kicker" id="timelineinfo">NO ANALYSIS</span></div>
+    <div id="timeline" class="timeline"><div class="empty">Hợp âm sẽ xuất hiện ở đây sau khi phân tích audio.</div></div>
+    <div class="row" style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn secondary" id="addchord" style="flex:1">＋ Thêm hợp âm</button>
+      <button class="btn ghost" id="copychords" style="flex:1">Sao chép vòng hợp âm</button>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <div class="card-head"><h2>05 / CHORD EDITOR</h2><span class="kicker" id="selectedlabel">NO SELECTION</span></div>
+      <div class="editor">
+        <label class="field">Root<select id="editroot"></select></label>
+        <label class="field">Quality<select id="editquality">
+          <option value="maj">Major</option><option value="min">Minor</option><option value="dim">Diminished</option><option value="aug">Augmented</option><option value="sus2">Sus2</option><option value="sus4">Sus4</option><option value="maj7">Major 7</option><option value="min7">Minor 7</option><option value="7">Dominant 7</option>
+        </select></label>
+        <label class="field">Inversion<select id="editinv"><option value="0">Root</option><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option></select></label>
+        <label class="field">Octave<select id="editoct"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label>
+        <button class="btn wide" id="applyedit">Cập nhật hợp âm</button>
+      </div>
+      <p class="notice">Chọn một ô trong timeline để chỉnh sửa hợp âm tại thời điểm đó.</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>06 / PIANO ROLL PREVIEW</h2><span class="kicker">SELECTED CHORD</span></div>
+      <div class="piano-shell"><div id="piano" class="piano"></div></div>
+      <div id="notelist" class="notes"><span class="note">Chưa chọn hợp âm</span></div>
+      <button class="btn secondary" id="previewchord" style="width:100%;margin-top:12px" disabled>▶ Nghe hợp âm</button>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>07 / EXPORT FOR FL STUDIO MOBILE</h2><span class="kicker">MIDI FILE</span></div>
+    <div class="exportrow">
+      <button class="btn mint" id="exportmidi" disabled>↓ Export MIDI</button>
+      <button class="btn secondary" id="exporttxt" disabled>↓ Export chord TXT</button>
+    </div>
+    <p class="notice">MIDI xuất theo timeline hợp âm và BPM hiện tại. Tải file về máy, sau đó mở/nhập file MIDI trong ứng dụng hoặc DAW có hỗ trợ MIDI. Việc nhập trực tiếp có thể khác nhau tùy phiên bản FL Studio Mobile.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>ABOUT THIS ANALYZER</h2><span class="kicker">HONEST LIMITS</span></div>
+    <p class="notice" style="margin:0">Bản GitHub Pages này phân tích audio ngay trên thiết bị, không tải nhạc lên máy chủ. Nó ước lượng hợp âm từ các nốt nổi bật trong bản mix; đây không phải mô hình AI chuyên nghiệp và chưa tách riêng stem piano/guitar/bass. Kết quả có thể cần chỉnh tay, nhất là với nhạc nhiều nhạc cụ hoặc hợp âm phức tạp.</p>
+  </section>
+</main>
+<footer>CHORD LAB PRO · Static web app · No account · Audio stays on your device</footer>
+
+<script>
+'use strict';
+const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const QUALITY={
+  maj:{label:'Major',suffix:'',iv:[0,4,7]},
+  min:{label:'Minor',suffix:'m',iv:[0,3,7]},
+  dim:{label:'Diminished',suffix:'dim',iv:[0,3,6]},
+  aug:{label:'Augmented',suffix:'aug',iv:[0,4,8]},
+  sus2:{label:'Sus2',suffix:'sus2',iv:[0,2,7]},
+  sus4:{label:'Sus4',suffix:'sus4',iv:[0,5,7]},
+  maj7:{label:'Major 7',suffix:'maj7',iv:[0,4,7,11]},
+  min7:{label:'Minor 7',suffix:'m7',iv:[0,3,7,10]},
+  '7':{label:'Dominant 7',suffix:'7',iv:[0,4,7,10]}
+};
+const $=id=>document.getElementById(id);
+const audioInput=$('audiofile'),player=$('player');
+let audioBuffer=null,audioURL=null,fileName='',segments=[],selected=-1,audioCtx=null,previewNodes=[];
+let detectedBpm=120,durationSec=0,analysisDone=false;
+NOTE.forEach((n,i)=>{ $('editroot').add(new Option(n,n));$('manualkey').add(new Option(n,n)); });
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function formatTime(t){let s=Math.max(0,Math.floor(t));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function chordName(c){return c.root+QUALITY[c.quality].suffix}
+function prettySize(n){if(n<1024*1024)return (n/1024).toFixed(0)+' KB';return (n/1024/1024).toFixed(1)+' MB'}
+function setStatus(s,p){$('status').textContent=s;if(p!==undefined)$('progressbar').style.width=clamp(p,0,100)+'%'}
+function resetAnalysis(){segments=[];selected=-1;analysisDone=false;$('keyout').textContent='—';$('bpmout').textContent='—';$('countout').textContent='0';$('timelineinfo').textContent='NO ANALYSIS';$('exportmidi').disabled=true;$('exporttxt').disabled=true;$('previewchord').disabled=true;renderTimeline();renderSelected()}
+function loadFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|ogg|flac|aac|aif|aiff)$/i.test(file.name)){alert('Vui lòng chọn một file audio.');return}
+  if(audioURL)URL.revokeObjectURL(audioURL);
+  audioURL=URL.createObjectURL(file);player.src=audioURL;fileName=file.name;
+  $('filename').textContent=file.name;$('filesize').textContent=prettySize(file.size);$('loaded').classList.remove('hidden');$('dropzone').classList.add('hidden');
+  $('analyze').disabled=false;resetAnalysis();drawWaveform(null);setStatus('Đã tải file. Nhấn “Phân tích hợp âm” để bắt đầu.',0);
+}
+audioInput.addEventListener('change',e=>loadFile(e.target.files[0]));
+$('removefile').onclick=()=>{player.pause();player.removeAttribute('src');player.load();if(audioURL)URL.revokeObjectURL(audioURL);audioURL=null;audioBuffer=null;$('loaded').classList.add('hidden');$('dropzone').classList.remove('hidden');$('analyze').disabled=true;resetAnalysis();setStatus('Chọn file nhạc để bắt đầu.',0);};
+const dz=$('dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+
+player.addEventListener('timeupdate',()=>{let i=segments.findIndex(s=>player.currentTime>=s.start&&player.currentTime<s.end);if(i!==-1&&i!==selected){selected=i;renderTimeline();renderSelected()}});
+function drawWaveform(buf){
+  const c=$('waveform'),ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1,w=c.clientWidth||600,h=c.clientHeight||82;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);ctx.fillStyle='#0f1420';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#252d40';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  if(!buf){ctx.fillStyle='#7f89a3';ctx.font='11px system-ui';ctx.fillText('Waveform sẽ hiển thị sau khi giải mã audio',12,h/2-8);return}
+  const data=buf.getChannelData(0),step=Math.max(1,Math.floor(data.length/w)),mid=h/2;ctx.strokeStyle='#9d8cff';ctx.lineWidth=1;
+  for(let x=0;x<w;x++){let min=1,max=-1;for(let j=0;j<step;j++){let v=data[x*step+j]||0;if(v<min)min=v;if(v>max)max=v}ctx.beginPath();ctx.moveTo(x,mid+min*mid*.88);ctx.lineTo(x,mid+max*mid*.88);ctx.stroke()}
+}
+window.addEventListener('resize',()=>{if(audioBuffer)drawWaveform(audioBuffer)});
+
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){let ang=-2*Math.PI/len,wlenR=Math.cos(ang),wlenI=Math.sin(ang);
+    for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){let uR=re[i+j],uI=im[i+j],vR=re[i+j+len/2]*wr-im[i+j+len/2]*wi,vI=re[i+j+len/2]*wr+im[i+j+len/2]*wi;re[i+j]=uR+vR;im[i+j]=uI+vI;re[i+j+len/2]=uR-vR;im[i+j+len/2]=uI-vI;let nr=wr*wlenR-wi*wlenI;wi=wr*wlenI+wi*wlenR;wr=nr}}
+  }
+}
+function rangeForRegister(mode){if(mode==='low')return [36,78];if(mode==='mid')return [48,84];return [ thirtySix(),96]}
+function thirtySix(){return 36}
+function analyzeFrame(samples,start,N,sr,register){
+  const re=new Float32Array(N),im=new Float32Array(N);
+  for(let i=0;i<N;i++){let v=samples[start+i]||0;re[i]=v*(.5-.5*Math.cos(2*Math.PI*i/(N-1)))}
+  fft(re,im);let chroma=new Float64Array(12),[lo,hi]=rangeForRegister(register);
+  const binHz=sr/N;
+  for(let k=2;k<N/2;k++){let hz=k*binHz;if(hz<45||hz>1800)continue;let mag=Math.hypot(re[k],im[k]);if(mag<.0001)continue;let midi=69+12*Math.log2(hz/440);let nearest=Math.round(midi);if(nearest<lo||nearest>hi)continue;let cents=Math.abs(midi-nearest);let weight=Math.max(0,1-cents/0.55);if(weight<=0)continue;
+    // Keep stronger partials useful, while gently reducing high-frequency noise.
+    chroma[((nearest%12)+12)%12]+=mag*weight/Math.sqrt(hz);
+  }
+  let norm=Math.hypot(...chroma);if(norm>0)for(let i=0;i<12;i++)chroma[i]/=norm;
+  return chroma;
+}
+function cosine(a,b){let dot=0,aa=0,bb=0;for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i]}return dot/(Math.sqrt(aa*bb)||1)}
+function chordTemplates(){
+  const out=[];
+  for(let r=0;r<12;r++)for(let [q,obj] of Object.entries(QUALITY)){let t=new Array(12).fill(0);obj.iv.forEach((v,j)=>t[(r+v)%12]=j===0?1.15:1);out.push({root:r,quality:q,t})}
+  return out;
+}
+const TEMPLATES=chordTemplates();
+function detectChord(chroma){
+  let best=null,score=-Infinity;
+  for(const c of TEMPLATES){
+    const sim=cosine(chroma,c.t);
+    let non=0,total=0,inside=0;
+    for(let i=0;i<12;i++){total+=chroma[i];if(c.t[i])inside+=chroma[i];else non+=chroma[i]}
+    // Slight preference for stable triads when evidence is close.
+    const complexity=c.t.filter(v=>v>0).length;
+    const s=sim+(inside/(total||1))*.12-(complexity-3)*.008;
+    if(s>score){score=s;best=c}
+  }
+  return {root:NOTE[best.root],quality:best.quality,confidence:clamp(score,0,1)};
+}
+const MAJOR_PROFILE=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+const MINOR_PROFILE=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+function detectKey(chroma){
+  let best={score:-Infinity,root:0,mode:'major'};
+  for(let r=0;r<12;r++)for(let mode of ['major','minor']){
+    let p=mode==='major'?MAJOR_PROFILE:MINOR_PROFILE,rot=p.map((_,i)=>p[(i-r+12)%12]),sc=cosine(chroma,rot);
+    if(sc>best.score)best={score:sc,root:r,mode};
+  }
+  return {...best,label:NOTE[best.root]+' '+(best.mode==='major'?'Major':'Minor')};
+}
+function estimateBpm(samples,sr){
+  const block=Math.max(256,Math.floor(sr*.1)),env=[];
+  for(let i=0;i<samples.length;i+=block){let sum=0,n=Math.min(block,samples.length-i);for(let j=0;j<n;j++)sum+=samples[i+j]*samples[i+j];env.push(Math.sqrt(sum/(n||1)))}
+  const flux=env.map((v,i)=>Math.max(0,v-(env[i-1]||v)));
+  const minLag=4,maxLag=Math.min(30,Math.floor(flux.length/3));let bestLag=0,best=-1;
+  for(let lag=minLag;lag<=maxLag;lag++){let s=0,n=0;for(let i=lag;i<flux.length;i++){s+=flux[i]*flux[i-lag];n++}s/=n||1;let bpm=60/(lag*.1);if(bpm>=65&&bpm<=180&&s>best){best=s;bestLag=lag}}
+  if(!bestLag||best<1e-8)return 120;
+  let b=60/(bestLag*.1);while(b<75)b*=2;while(b>160)b/=2;return Math.round(b);
+}
+function averageFrames(frames,a,b){let v=new Float64Array(12),n=0;for(let i=a;i<b;i++){for(let j=0;j<12;j++)v[j]+=frames[i].chroma[j];n++}if(n)for(let j=0;j<12;j++)v[j]/=n;let norm=Math.hypot(...v);if(norm)for(let j=0;j<12;j++)v[j]/=norm;return v}
+async function runAnalysis(){
+  if(!audioURL)return;
+  $('analyze').disabled=true;$('progressbar').style.width='0%';setStatus('Đang giải mã audio…',2);
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const response=await fetch(audioURL),array=await response.arrayBuffer();
+    audioBuffer=await audioCtx.decodeAudioData(array.slice(0));durationSec=audioBuffer.duration;drawWaveform(audioBuffer);
+    const sr=audioBuffer.sampleRate,channelCount=audioBuffer.numberOfChannels,len=audioBuffer.length;
+    const mono=new Float32Array(len);
+    for(let ch=0;ch<channelCount;ch++){let data=audioBuffer.getChannelData(ch);for(let i=0;i<len;i++)mono[i]+=data[i]/channelCount}
+    setStatus('Đang quét phổ âm thanh…',8);
+    const N=8192,hop=8192,frames=[],total=Math.max(1,Math.floor((len-N)/hop)+1),reg=$('register').value;
+    for(let f=0;f<total;f++){
+      let start=f*hop,chrom=analyzeFrame(mono,start,N,sr,reg);frames.push({time:(start+N/2)/sr,chroma:chrom});
+      if(f%12===0){setStatus(`Đang phân tích phổ… ${f+1}/${total}`,8+72*(f+1)/total);await new Promise(r=>setTimeout(r,0))}
+    }
+    let global=new Float64Array(12);frames.forEach(fr=>fr.chroma.forEach((v,i)=>global[i]+=v));let gnorm=Math.hypot(...global);if(gnorm)for(let i=0;i<12;i++)global[i]/=gnorm;
+    const key=detectKey(global);
+    let bpm=$('bpmmode').value==='auto'?estimateBpm(mono,sr):+ $('bpmmode').value;
+    detectedBpm=bpm;
+    const win=+ $('resolution').value,step=win*.5;segments=[];
+    for(let start=0;start<durationSec;start+=step){
+      let a=0;while(a<frames.length&&frames[a].time<start)a++;
+      let b=a;while(b<frames.length&&frames[b].time<Math.min(durationSec,start+win))b++;
+      if(b<=a)continue;
+      let ch=detectChord(averageFrames(frames,a,b));
+      segments.push({start,end:Math.min(durationSec,start+step),root:ch.root,quality:ch.quality,inv:0,oct:4,confidence:ch.confidence});
+    }
+    // Smooth one-window glitches by absorbing short isolated changes.
+    for(let i=1;i<segments.length-1;i++){if(segments[i-1].root===segments[i+1].root&&segments[i].root!==segments[i-1].root){segments[i].root=segments[i-1].root;segments[i].quality=segments[i-1].quality}}
+    const merged=[];for(const s of segments){let last=merged[merged.length-1];if(last&&last.root===s.root&&last.quality===s.quality){last.end=s.end;last.confidence=(last.confidence+s.confidence)/2}else merged.push({...s})}
+    segments=merged;selected=segments.length?0:-1;
+    $('keyout').textContent=$('manualkey').value==='auto'?key.label:$('manualkey').value+' (manual)';
+    $('bpmout').textContent=bpm;$('countout').textContent=segments.length;$('timelineinfo').textContent=formatTime(durationSec)+' AUDIO';
+    $('exportmidi').disabled=!segments.length;$('exporttxt').disabled=!segments.length;
+    setStatus(`Hoàn tất · ${frames.length} khung phổ được phân tích.`,100);analysisDone=true;renderTimeline();renderSelected();
+  }catch(err){console.error(err);setStatus('Không đọc được file này. Thử MP3 hoặc WAV khác, hoặc dùng Chrome/Firefox mới.',0);alert('Không thể giải mã file audio trên trình duyệt này. Hãy thử MP3/WAV hoặc trình duyệt khác.')}
+  finally{$('analyze').disabled=false}
+}
+$('analyze').onclick=runAnalysis;
+
+function noteNumbers(c){
+  let base=NOTE.indexOf(c.root),notes=QUALITY[c.quality].iv.map(iv=>12*(c.oct+1)+base+iv);
+  let inv=clamp(+c.inv||0,0,notes.length-1);for(let i=0;i<inv;i++)notes[i]+=12;return notes.sort((a,b)=>a-b);
+}
+function midiNoteName(n){return NOTE[((n%12)+12)%12]+(Math.floor(n/12)-1)}
+function renderTimeline(){
+  const box=$('timeline');box.innerHTML='';
+  if(!segments.length){box.innerHTML='<div class="empty">Hợp âm sẽ xuất hiện ở đây sau khi phân tích audio.</div>';return}
+  segments.forEach((s,i)=>{
+    let btn=document.createElement('button');btn.className='segment'+(i===selected?' active':'');
+    btn.innerHTML=`<span class="segtime">${formatTime(s.start)}<br>${formatTime(s.end)}</span><span><span class="segchord">${chordName(s)}</span><span class="segsub">${QUALITY[s.quality].label} · độ tin cậy ${Math.round((s.confidence||0)*100)}%</span></span><span class="segedit">EDIT ↗</span>`;
+    btn.onclick=()=>{selected=i;renderTimeline();renderSelected();player.currentTime=s.start};box.append(btn);
+  });
+}
+function renderPiano(notes){
+  const p=$('piano');p.innerHTML='';
+  const start=48,whiteSemitones=[0,2,4,5,7,9,11,12,14,16,17,19,21,23];
+  const blackSemitones=[1,3,6,8,10],blackAfterWhite=[0,1,3,4,5];
+  whiteSemitones.forEach(semi=>{let n=start+semi,d=document.createElement('div');d.className='whitekey'+(notes.includes(n)?' on':'');d.textContent=NOTE[n%12];p.append(d)});
+  blackSemitones.forEach((semi,i)=>{for(let oct=0;oct<2;oct++){let n=start+oct*12+semi,d=document.createElement('div');d.className='blackkey'+(notes.includes(n)?' on':'');let whiteIndex=oct*7+blackAfterWhite[i];d.style.left=(4+(whiteIndex+1)*100/14-2.9)+'%';d.textContent=NOTE[n%12];p.append(d)}});
+}
+function renderSelected(){
+  const has=selected>=0&&selected<segments.length;$('selectedlabel').textContent=has?'SEGMENT '+(selected+1):'NO SELECTION';$('previewchord').disabled=!has;
+  if(!has){$('notelist').innerHTML='<span class="note">Chưa chọn hợp âm</span>';renderPiano([]);return}
+  const c=segments[selected];$('editroot').value=c.root;$('editquality').value=c.quality;$('editinv').value=String(c.inv||0);$('editoct').value=String(c.oct||4);
+  const ns=noteNumbers(c);$('notelist').innerHTML=ns.map(n=>`<span class="note">${midiNoteName(n)}</span>`).join('');renderPiano(ns);
+}
+$('applyedit').onclick=()=>{if(selected<0)return;let c=segments[selected];c.root=$('editroot').value;c.quality=$('editquality').value;c.inv=+$('editinv').value;c.oct=+$('editoct').value;c.confidence=1;renderTimeline();renderSelected()};
+$('addchord').onclick=()=>{let start=segments.length?segments[segments.length-1].end:0,end=Math.min(durationSec||start+2,start+2);if(end<=start)end=start+2;segments.push({start,end,root:'C',quality:'maj',inv:0,oct:4,confidence:1});selected=segments.length-1;renderTimeline();renderSelected();$('countout').textContent=segments.length;$('exportmidi').disabled=false;$('exporttxt').disabled=false};
+function stopPreview(){previewNodes.forEach(n=>{try{n.stop()}catch(e){}});previewNodes=[]}
+function preview(c){stopPreview();audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let now=audioCtx.currentTime;noteNumbers(c).forEach(m=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.12,now+.035);g.gain.exponentialRampToValueAtTime(.0001,now+1.25);o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+1.3);previewNodes.push(o)})}
+$('previewchord').onclick=()=>{if(selected>=0)preview(segments[selected])};
+$('copychords').onclick=async()=>{if(!segments.length)return;let txt=segments.map(chordName).join('  ·  ');try{await navigator.clipboard.writeText(txt);$('timelineinfo').textContent='COPIED'}catch(e){prompt('Copy chord progression:',txt)}};
+$('exporttxt').onclick=()=>{let lines=['Chord Lab Pro — '+fileName,'Key: '+$('keyout').textContent,'BPM: '+detectedBpm,'',...segments.map(s=>`${formatTime(s.start)} - ${formatTime(s.end)}   ${chordName(s)}   (${QUALITY[s.quality].label})`)];download(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),'chord-analysis.txt')};
+
+function vlq(value){let buffer=value&0x7f;let bytes=[];while((value>>=7)){buffer<<=8;buffer|=((value&0x7f)|0x80)}while(true){bytes.push(buffer&255);if(buffer&0x80)buffer>>=8;else break}return bytes}
+function asciiBytes(str){return Array.from(str).map(ch=>ch.charCodeAt(0))}
+function u32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]}
+function exportMidi(){
+  if(!segments.length)return;
+  let bpm=detectedBpm||120,tempo=Math.round(60000000/bpm),ticksPerQuarter=480,events=[];
+  segments.forEach(s=>{
+    let startTick=Math.max(0,Math.round(s.start*bpm/60*ticksPerQuarter)),endTick=Math.max(startTick+60,Math.round(s.end*bpm/60*ticksPerQuarter));
+    noteNumbers(s).forEach(n=>{events.push({t:startTick,kind:1,n,v:92});events.push({t:endTick,kind:0,n,v:0})});
+  });
+  events.sort((a,b)=>a.t-b.t||a.kind-b.kind||a.n-b.n);
+  let track=[0,0xff,0x03,0x0d,...asciiBytes('Chord Lab Pro'),0,0xff,0x51,3,(tempo>>>16)&255,(tempo>>>8)&255,tempo&255,0,0xff,0x58,4,4,2,24,8],last=0;
+  for(const e of events){track.push(...vlq(e.t-last),e.kind?0x90:0x80,e.n,e.v);last=e.t}
+  track.push(0,0xff,0x2f,0);
+  const bytes=new Uint8Array([...asciiBytes('MThd'),0,0,0,6,0,0,0,1,(ticksPerQuarter>>8)&255,ticksPerQuarter&255,...asciiBytes('MTrk'),...u32(track.length),...track]);
+  download(new Blob([bytes],{type:'audio/midi'}),'chord-lab-pro.mid');
+}
+function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+$('exportmidi').onclick=exportMidi;
+</script>
+</body>
+</html>
